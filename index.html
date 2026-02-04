@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Love App 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#ffdde1,#ee9ca7);
+    overflow:hidden;
+}
+
+/* LOCK SCREEN */
+#lockScreen{
+    position:fixed;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#ee9ca7,#ffdde1);
+    z-index:9999;
+}
+.lock-box{
+    background:white;
+    padding:30px;
+    border-radius:25px;
+    width:90%;
+    max-width:350px;
+    text-align:center;
+    box-shadow:0 15px 30px rgba(0,0,0,.3);
+}
+.lock-box input{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:20px;
+    border:1px solid #ccc;
+}
+.lock-box button{
+    margin-top:15px;
+    padding:12px 25px;
+    border-radius:30px;
+    border:none;
+    background:#d81b60;
+    color:white;
+    cursor:pointer;
+}
+.lock-sticker{
+    width:130px;
+    margin:15px auto;
+    display:block;
+}
+
+/* APP */
+.app{
+    display:none;
+    max-width:420px;
+    margin:20px auto;
+    background:white;
+    border-radius:25px;
+    box-shadow:0 15px 30px rgba(0,0,0,.25);
+}
+.header{
+    background:#d81b60;
+    color:white;
+    padding:20px;
+    text-align:center;
+    font-size:22px;
+}
+.section{
+    padding:20px;
+    text-align:center;
+}
+.single-bubu{
+    width:160px;
+    margin:15px auto;
+    display:block;
+}
+.question{
+    font-size:22px;
+    font-weight:bold;
+    color:#c2185b;
+    margin:20px 0;
+}
+.buttons{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    height:60px;
+}
+button.yes,button.no{
+    padding:12px 22px;
+    border-radius:30px;
+    border:none;
+    color:white;
+    cursor:pointer;
+}
+button.yes{background:#d81b60;}
+button.no{background:#9e9e9e;}
+
+/* FINAL SCREEN */
+#finalScreen{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    padding:30px;
+    color:#880e4f;
+    overflow:hidden;
+}
+
+.envelope{
+    width:180px;
+    cursor:pointer;
+    z-index:2;
+}
+
+.letter{
+    display:none;
+    background:white;
+    margin-top:20px;
+    padding:20px;
+    border-radius:20px;
+    max-height:260px;
+    overflow-y:auto;
+    box-shadow:0 10px 25px rgba(0,0,0,.25);
+    animation:fadeIn .6s ease;
+    z-index:2;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+/* 💓 HEARTS */
+.heart{
+    position:absolute;
+    bottom:-20px;
+    font-size:20px;
+    color:#ff4081;
+    animation:floatUp 4s linear forwards;
+    opacity:.8;
+}
+
+@keyframes floatUp{
+    from{
+        transform:translateY(0) scale(1);
+        opacity:1;
+    }
+    to{
+        transform:translateY(-100vh) scale(1.5);
+        opacity:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔐 LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <h2>🔐 Love Lock 💖</h2>
+    <img src="bubu-happy.gif" id="lockBubu" class="lock-sticker">
+    <p>Only my Valentine can enter 😘</p>
+    <input type="password" id="passwordInput" placeholder="Enter the password my Love 💕">
+    <button id="unlockBtn">Unlock ❤️</button>
+    <p id="hint" style="color:#c2185b;"></p>
+  </div>
+</div>
+
+<!-- 💖 APP -->
+<div class="app" id="app">
+  <div class="header">💖 Love App</div>
+  <div class="section">
+
+    <img src="bubu-app.gif" id="appBubu" class="single-bubu">
+
+    <div class="question">Ketan, will you be my Valentine? 💘</div>
+
+    <div class="buttons">
+      <button class="yes" id="yesBtn">Yes ❤️</button>
+      <button class="no" id="noBtn">No 🙄</button>
+    </div>
+
+    <p id="response" style="color:#c2185b;margin-top:10px;"></p>
+  </div>
+</div>
+
+<!-- 💌 FINAL SCREEN -->
+<div id="finalScreen">
+    <h2>💌 Tap to open your love letter</h2>
+    <img src="envelop-open.gif" id="envelope" class="envelope">
+
+    <div class="letter" id="letter">
+        <p>
+        Dear Ketan ❤️,<br><br>
+        From the moment you clicked YES, my heart already knew the answer.
+	<br><br>  
+        You make my days brighter, my smile wider, and my life sweeter. 💖  
+        <br><br>
+        This is me choosing you — every single day.  
+        <br><br>
+        Forever yours 😘❤️
+        </p>
+    </div>
+</div>
+
+<script>
+const lovePassword = "love";
+let noCount = 0;
+
+/* ELEMENTS */
+const lockScreen = document.getElementById("lockScreen");
+const lockBubu = document.getElementById("lockBubu");
+const passwordInput = document.getElementById("passwordInput");
+const hint = document.getElementById("hint");
+
+const app = document.getElementById("app");
+const appBubu = document.getElementById("appBubu");
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const response = document.getElementById("response");
+
+const finalScreen = document.getElementById("finalScreen");
+const envelope = document.getElementById("envelope");
+const letter = document.getElementById("letter");
+
+/* 🔓 UNLOCK */
+unlockBtn.onclick = () => {
+    if(passwordInput.value === lovePassword){
+        lockScreen.style.display="none";
+        app.style.display="block";
+    }else{
+        lockBubu.src="bubu-sad.gif";
+        hint.innerText="Baby you entered wrong password 😢";
+        setTimeout(()=>lockBubu.src="bubu-happy.gif",2000);
+    }
+};
+
+/* ❌ NO BUTTON */
+noBtn.onclick = () => {
+    noCount++;
+
+    if(noCount===1){
+        appBubu.src="bubu-cry.gif";
+        response.innerText="Why you are saying no? 😢";
+    }else if(noCount===2){
+        appBubu.src="bubu-fight1.gif";
+        response.innerText="Kikuu is angry 😠";
+    }else if(noCount===3){
+        appBubu.src="bubu-fight2.gif";
+        response.innerText="This is your Last chance 😤";
+    }else if(noCount===4){
+        appBubu.src="bubu-fight3.gif";
+        response.innerText="Now you don’t have option to say No 😌❤️";
+
+        noBtn.innerText="Yes ❤️";
+        noBtn.className="yes";
+        yesBtn.style.display="none";
+        noBtn.onclick = finalYes;
+    }
+};
+
+/* 💋 FINAL YES */
+function finalYes(){
+    appBubu.src="bubu-kiss.gif";
+    response.innerText="Yehhh I already knew it 😍";
+
+    setTimeout(()=>{
+        app.style.display="none";
+        finalScreen.style.display="flex";
+    },2500);
+}
+yesBtn.onclick = finalYes;
+
+/* 💓 HEART GENERATOR */
+function createHeart(){
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerText = "💓";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (16 + Math.random()*14) + "px";
+    finalScreen.appendChild(heart);
+
+    setTimeout(()=>heart.remove(),4000);
+}
+
+/* 💌 OPEN LETTER + HEARTS */
+envelope.onclick = () => {
+    envelope.style.pointerEvents="none";
+
+    let heartInterval = setInterval(createHeart, 300);
+
+    setTimeout(()=>{
+        letter.style.display="block";
+    },1800);
+
+    setTimeout(()=>{
+        clearInterval(heartInterval);
+    },6000);
+};
+</script>
+
+</body>
+</html>
